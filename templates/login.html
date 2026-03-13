@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 80px auto;">
+    <div class="card">
+        <h2 style="text-align: center; color: var(--text-main);">Sign In</h2>
+        <p style="text-align: center; color: var(--text-dim); font-size: 0.8rem; margin-bottom: 30px;">Access your FINWEB // SaaS account.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="padding: 10px; background: rgba(231, 76, 60, 0.1); color: #e74c3c; border-radius: 8px; margin-bottom: 20px; font-size: 0.8rem; border: 1px solid rgba(231, 76, 60, 0.2);">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 600; font-size: 0.75rem; display: block; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase;">Username</label>
+                <input type="text" name="username" placeholder="Your unique username" required>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <label style="font-weight: 600; font-size: 0.75rem; display: block; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase;">Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn-neon" style="width: 100%;">Enter Dashboard</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 25px; font-size: 0.8rem; color: var(--text-dim);">
+            New user? <a href="{{ url_for('register') }}" style="color: var(--neon); text-decoration: none; font-weight: 600;">Create Account</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 450px; margin: 60px auto;">
+    <div class="card">
+        <h2 style="text-align: center; color: var(--text-main); margin-bottom: 10px;">Create Identity</h2>
+        <p style="text-align: center; color: var(--text-dim); font-size: 0.8rem; margin-bottom: 30px;">Join the FinWeb // SaaS ecosystem.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="padding: 10px; background: rgba(0, 212, 255, 0.1); color: var(--neon-blue); border-radius: 8px; margin-bottom: 20px; font-size: 0.8rem; border: 1px solid var(--neon-blue);">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        
+        <form method="POST">
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 600; font-size: 0.7rem; display: block; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase;">Username</label>
+                <input type="text" name="username" placeholder="Unique ID" required>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 600; font-size: 0.7rem; display: block; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase;">Email Address</label>
+                <input type="email" name="email" placeholder="name@college.edu" required>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="font-weight: 600; font-size: 0.7rem; display: block; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase;">Birth Date</label>
+                <input type="date" name="birth_date" required>
+            </div>
+            
+            <div style="margin-bottom: 30px;">
+                <label style="font-weight: 600; font-size: 0.7rem; display: block; margin-bottom: 8px; color: var(--text-dim); text-transform: uppercase;">Security Key (Password)</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            
+            <button type="submit" class="btn-neon" style="width: 100%;">Initialize Account</button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 25px; font-size: 0.8rem; color: var(--text-dim);">
+            Already a member? <a href="{{ url_for('login') }}" style="color: var(--neon-blue); text-decoration: none; font-weight: 600;">Sign In</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 20px;">
+    <div style="display: flex; align-items: center; gap: 20px; flex-grow: 1;">
+        <h1 style="margin:0; font-size: 1.8rem;">Overview</h1>
+        
+        <form action="{{ url_for('dashboard', user_id=user_id) }}" method="GET" style="display: flex; flex-grow: 1; max-width: 450px; gap: 8px;">
+            <input type="text" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search ledger..." 
+                   style="flex-grow: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 10px 15px; border-radius: 12px; outline: none;">
+            <button type="submit" class="btn-neon" style="padding: 10px 20px; font-size: 0.75rem;">FILTER</button>
+        </form>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 20px;">
+        <div style="color: var(--neon-orange); font-weight: 800; font-size: 0.7rem;">{{ streak }} STREAK 🔥</div>
+        <a href="{{ url_for('export_csv', user_id=user_id) }}" class="btn-neon" style="background: transparent; border: 1px solid var(--neon-blue); color: var(--neon-blue); padding: 8px 18px; font-size: 0.7rem; text-decoration: none;">EXPORT CSV</a>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px; padding: 25px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="margin: 0; font-size: 0.8rem; color: var(--text-dim); letter-spacing: 1.5px;">SAVINGS PROGRESS</h3>
+        
+        <div id="goalDisplay" onclick="toggleGoalEdit(true)" style="cursor: pointer; display: flex; align-items: center; gap: 10px;">
+            <span style="color: var(--neon-blue); font-weight: 800; font-size: 1.1rem;">
+                {% set progress = (summary.balance / goal * 100)|round|int if goal > 0 else 0 %}
+                {{ progress if progress > 0 else 0 }}%
+            </span>
+            <span style="font-size: 0.6rem; color: var(--text-dim); border-bottom: 1px dashed var(--text-dim);">EDIT TARGET</span>
+        </div>
+
+        <form id="goalForm" action="{{ url_for('update_goal', user_id=user_id) }}" method="POST" style="display: none; gap: 10px;">
+            <input type="number" name="savings_goal" value="{{ goal|int }}" required style="width: 120px; padding: 8px; background: rgba(0,0,0,0.3); border: 1px solid var(--neon-blue); color: white; border-radius: 6px;">
+            <button type="submit" class="btn-neon" style="padding: 8px 15px; font-size: 0.7rem;">SET</button>
+            <button type="button" onclick="toggleGoalEdit(false)" style="background:none; border:none; color:var(--text-dim); cursor:pointer;">&times;</button>
+        </form>
+    </div>
+    <div style="width: 100%; background: rgba(255,255,255,0.05); height: 12px; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);">
+        <div style="width: {{ progress if progress > 0 else 0 }}%; height: 100%; background: linear-gradient(90deg, var(--neon-blue), #7c3aed); box-shadow: 0 0 15px var(--neon-blue); transition: width 1.5s ease-out;"></div>
+    </div>
+    <p style="margin-top: 10px; font-size: 0.7rem; color: var(--text-dim);">Target: ₹{{ "{:,.0f}".format(goal) }}</p>
+</div> 
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="card" style="border-left: 5px solid var(--neon-blue); flex: 1;">
+            <p style="color: var(--text-dim); font-size: 0.7rem; font-weight: 800;">BALANCE</p>
+            <h2 style="font-size: 2rem; margin: 10px 0;">₹{{ "{:,.2f}".format(summary.balance) }}</h2>
+        </div>
+        <div class="card" style="border-left: 5px solid var(--neon-orange); flex: 1;">
+            <p style="color: var(--text-dim); font-size: 0.7rem; font-weight: 800;">DAILY ALLOWANCE</p>
+            <h2 style="font-size: 2rem; margin: 10px 0;">₹{{ "{:,.2f}".format(summary.daily_limit) }}</h2>
+        </div>
+    </div>
+
+    <div class="card" style="border-top: 5px solid {% if persona == 'STUDENT_GROWTH' %}var(--neon-blue){% elif persona == 'BALANCED_PROFESSIONAL' %}#7c3aed{% else %}var(--neon-orange){% endif %};">
+        <div style="display: flex; justify-content: space-between;">
+            <p style="color: var(--text-dim); font-size: 0.65rem; font-weight: 800;">ADVISOR // {{ persona }}</p>
+            <span>{% if persona == 'STUDENT_GROWTH' %}🚀{% elif persona == 'BALANCED_PROFESSIONAL' %}⚖️{% else %}🛡️{% endif %}</span>
+        </div>
+        <h3 style="margin: 10px 0; font-size: 1.1rem;">Strategy Recommendation</h3>
+        <p style="font-size: 0.8rem; line-height: 1.6; color: var(--text-main);">
+            {% if persona == 'STUDENT_GROWTH' %}
+                At {{ age }}, target **$100 - \text{Age} = {{ 100 - age }}\%$** in high-growth equity.
+            {% elif persona == 'BALANCED_PROFESSIONAL' %}
+                Focus on diversified Index Funds to hedge inflation.
+            {% else %}
+                Prioritize capital preservation in low-volatility assets.
+            {% endif %}
+        </p>
+        <a href="{{ url_for('investments', user_id=user_id) }}" style="color: var(--neon-blue); font-size: 0.7rem; text-decoration: none; font-weight: 800;">VIEW FULL HUB →</a>
+    </div>
+</div>
+
+<div style="margin-bottom: 24px;">
+    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+        <label style="font-size: 0.7rem; color: var(--text-dim); font-weight: 800;">VISUALIZATION:</label>
+        <select id="chartSelector" onchange="switchChartView()" style="background: #1a202c; color: var(--neon-blue); border: 1px solid var(--neon-blue); padding: 8px 15px; border-radius: 8px; font-size: 0.75rem; cursor: pointer;">
+            <option value="category">Distribution</option>
+            <option value="trend">Spending Trend</option>
+            <option value="cashflow">Monthly Cashflow</option>
+            <option value="velocity">Savings Velocity</option>
+        </select>
+    </div>
+
+    <div id="view-category" class="chart-container"><div class="card" style="height: 400px;"><canvas id="categoryChart"></canvas></div></div>
+    <div id="view-trend" class="chart-container" style="display: none;"><div class="card" style="height: 400px;"><canvas id="trendChart"></canvas></div></div>
+    <div id="view-cashflow" class="chart-container" style="display: none;"><div class="card" style="height: 400px;"><canvas id="cashflowChart"></canvas></div></div>
+    <div id="view-velocity" class="chart-container" style="display: none;"><div class="card" style="height: 400px;"><canvas id="velocityChart"></canvas></div></div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; margin-bottom: 24px;">
+    <div class="card">
+        <h3>Quick Log</h3>
+        <form action="{{ url_for('add_transaction', user_id=user_id) }}" method="POST">
+            <input type="number" step="0.01" min="0.01" name="amount" placeholder="Amount (₹)" required style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.1);">
+            <input type="text" name="category" placeholder="Category..." required style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.1);">
+            <input type="date" id="persistDate" name="transaction_date" style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; background: rgba(0,0,0,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; gap: 10px;">
+                <select name="type" style="flex: 1; background: #1a202c; color: white; padding: 10px; border-radius: 8px;">
+                    <option value="expense">Expense</option><option value="income">Income</option>
+                </select>
+                <button type="submit" class="btn-neon">SAVE</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 style="margin: 0;">Log Tracker</h3>
+            <span style="color: var(--neon-blue); font-weight: 800;">{{ m_name }} // {{ year }}</span>
+        </div>
+        <table style="width: 100%; text-align: center;">
+            <tr style="color: var(--text-dim); font-size: 0.7rem;"><td>M</td><td>T</td><td>W</td><td>T</td><td>F</td><td>S</td><td>S</td></tr>
+            {% for week in weeks %}
+            <tr>
+                {% for day in week %}
+                <td style="padding: 10px 0; position: relative;">
+                    {% if day %}
+                        <span style="{% if day == today_day %}color: var(--neon-blue); font-weight: 800;{% endif %}">{{ day }}</span>
+                        {% if day in active_days %}<div style="width: 4px; height: 4px; background: var(--neon-orange); border-radius: 50%; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);"></div>{% endif %}
+                    {% endif %}
+                </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.85rem;">
+        {% for item in history %}
+        <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+            <td style="padding: 15px 10px; color: var(--text-dim);">{{ item.transaction_date.strftime('%d %b') }}</td>
+            <td style="font-weight: 600;">{{ item.category }}</td>
+            <td style="text-align: right; font-weight: 800; color: {{ 'var(--neon-orange)' if item.type == 'expense' else 'var(--neon-blue)' }};">
+                {{ '-' if item.type == 'expense' else '+' }}₹{{ "{:,.2f}".format(item.amount) }}
+            </td>
+            <td style="text-align: right; width: 40px;">
+                <button onclick="openDeleteModal('{{ user_id }}', '{{ item.transaction_id }}')" style="background: none; border: none; color: #ff4d4d; cursor: pointer;">&times;</button>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">
+    <div class="card" style="width: 350px; text-align: center; border: 1px solid #ff4d4d;">
+        <h3>Erase Record?</h3>
+        <div style="display: flex; gap: 15px; margin-top: 20px;">
+            <button onclick="closeModal()" style="flex: 1; padding: 12px; border-radius: 8px; background: #222; color: #fff; border: none;">CANCEL</button>
+            <form id="deleteForm" method="POST" style="flex: 1;"><button type="submit" style="width: 100%; padding: 12px; background: #ff4d4d; color: #fff; border: none; font-weight: 800;">ERASE</button></form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 1. Chart Switching Logic
+    function switchChartView() {
+        const selected = document.getElementById('chartSelector').value;
+        document.querySelectorAll('.chart-container').forEach(c => c.style.display = 'none');
+        document.getElementById(`view-${selected}`).style.display = 'block';
+    }
+
+    // 2. Persistent Date (localStorage)
+    const dateInput = document.getElementById('persistDate');
+    window.addEventListener('load', () => { dateInput.value = localStorage.getItem('lastDate') || new Date().toISOString().split('T')[0]; });
+    dateInput.addEventListener('change', () => { localStorage.setItem('lastDate', dateInput.value); });
+
+    // 3. Goal Toggle
+    function toggleGoalEdit(show) {
+        document.getElementById('goalForm').style.display = show ? 'flex' : 'none';
+        document.getElementById('goalDisplay').style.display = show ? 'none' : 'flex';
+    }
+
+    // 4. Chart Initializations
+    Chart.defaults.color = '#94a3b8';
+    
+    // Category Doughnut
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: { labels: [{% for c in cat_data %}'{{c.category}}',{% endfor %}], datasets: [{ data: [{% for c in cat_data %}{{c.total}},{% endfor %}], backgroundColor: ['#00d4ff', '#ff8c00', '#7c3aed', '#10b981'] }] },
+        options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // Trend Line
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: { labels: [{% for t in trend_data %}'{{t.transaction_date.day}}',{% endfor %}], datasets: [{ label: 'Spending', data: [{% for t in trend_data %}{{t.total}},{% endfor %}], borderColor: '#00d4ff', tension: 0.4, fill: true, backgroundColor: 'rgba(0, 212, 255, 0.1)' }] },
+        options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Cashflow Bar
+    new Chart(document.getElementById('cashflowChart'), {
+        type: 'bar',
+        data: { labels: ['Income vs Expense'], datasets: [{ label: 'Income', data: [{{ summary.income or 0 }}], backgroundColor: 'rgba(0, 212, 255, 0.6)' }, { label: 'Expense', data: [{{ summary.expenses or 0 }}], backgroundColor: 'rgba(255, 140, 0, 0.6)' }] },
+        options: { maintainAspectRatio: false }
+    });
+
+    // Velocity Area
+    new Chart(document.getElementById('velocityChart'), {
+        type: 'line',
+        data: { labels: ['Start', 'Today'], datasets: [{ label: 'Savings', data: [0, {{ summary.balance }}], fill: true, backgroundColor: 'rgba(124, 58, 237, 0.2)', borderColor: '#7c3aed', tension: 0.4 }] },
+        options: { maintainAspectRatio: false }
+    });
+
+    // 5. Modal Logic
+    function openDeleteModal(uId, tId) {
+        document.getElementById('deleteForm').action = `/delete_transaction/${uId}/${tId}`;
+        document.getElementById('deleteModal').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('deleteModal').style.display = 'none'; }
+    window.onclick = e => { if (e.target.id == 'deleteModal') closeModal(); }
+</script>
+{% endblock %}

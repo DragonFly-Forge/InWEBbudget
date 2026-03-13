@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+        <h1 style="margin: 0;">Investment Hub</h1>
+        <p style="color: var(--text-dim); font-size: 0.8rem; margin-top: 5px;">
+            AI-Driven Asset Allocation // Persona: <span style="color: var(--neon-blue); font-weight: 700;">{{ persona }}</span>
+        </p>
+    </div>
+    <div style="text-align: right;">
+        <span style="font-size: 0.6rem; border: 1px solid var(--neon-orange); padding: 4px 12px; border-radius: 20px; color: var(--neon-orange);">MARKET LIVE</span>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 24px; border-left: 4px solid 
+    {% if persona == 'STUDENT_GROWTH' %}var(--neon-blue)
+    {% elif persona == 'BALANCED_PROFESSIONAL' %}#7c3aed
+    {% else %}var(--neon-orange){% endif %};">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.4rem;">Investment Suggestions</h2>
+            <p style="font-size: 0.85rem; color: var(--text-dim); margin-top: 5px;">Based on your age ({{ age }}), we recommend focusing on:</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 12px; font-size: 1.2rem;">
+            {% if persona == 'STUDENT_GROWTH' %}🚀{% elif persona == 'BALANCED_PROFESSIONAL' %}⚖️{% else %}🛡️{% endif %}
+        </div>
+    </div>
+
+    <div style="margin-bottom: 25px;">
+        <h3 style="color: {% if persona == 'STUDENT_GROWTH' %}var(--neon-blue){% elif persona == 'BALANCED_PROFESSIONAL' %}#7c3aed{% else %}var(--neon-orange){% endif %}; font-size: 1rem; margin-bottom: 10px;">
+            {% if persona == 'STUDENT_GROWTH' %}
+                Aggressive Growth & Skill Acquisition
+            {% elif persona == 'BALANCED_PROFESSIONAL' %}
+                Long-term Wealth Compounding
+            {% else %}
+                Capital Preservation & Yield
+            {% endif %}
+        </h3>
+        <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-main);">
+            {% if persona == 'STUDENT_GROWTH' %}
+                At {{ age }}, you have the highest capacity for risk. You should follow the "100 minus Age" rule, meaning **{{ 100 - age }}%** of your portfolio should be in Equities. Focus on high-reward assets like Small-cap Stocks, Crypto, and most importantly, investing in your own technical skills.
+            {% elif persona == 'BALANCED_PROFESSIONAL' %}
+                You are in your peak earning years. Your strategy should shift toward a 60/40 or 70/30 split between Index Funds and Debt. This minimizes volatility while ensuring your wealth beats inflation consistently over the next 15-20 years.
+            {% else %}
+                Your priority is securing what you've built. We recommend a "Safety First" approach. Shift 70% of your holdings into Bonds, Gold, and Fixed Deposits. Aim for consistent dividend-paying stocks to provide a secondary income stream.
+            {% endif %}
+        </p>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-dim); margin-bottom: 8px; font-weight: 700;">
+            <span>RISK TOLERANCE</span>
+            <span>{% if persona == 'STUDENT_GROWTH' %}HIGH{% elif persona == 'BALANCED_PROFESSIONAL' %}MEDIUM{% else %}LOW{% endif %}</span>
+        </div>
+        <div style="width: 100%; background: rgba(255,255,255,0.05); height: 6px; border-radius: 10px; overflow: hidden;">
+            <div style="height: 100%; transition: width 2s ease-in-out;
+                width: {% if persona == 'STUDENT_GROWTH' %}90%{% elif persona == 'BALANCED_PROFESSIONAL' %}50%{% else %}20%{% endif %};
+                background: {% if persona == 'STUDENT_GROWTH' %}var(--neon-blue){% elif persona == 'BALANCED_PROFESSIONAL' %}#7c3aed{% else %}var(--neon-orange){% endif %};
+                box-shadow: 0 0 10px {% if persona == 'STUDENT_GROWTH' %}var(--neon-blue){% elif persona == 'BALANCED_PROFESSIONAL' %}#7c3aed{% else %}var(--neon-orange){% endif %};">
+            </div>
+        </div>
+    </div>
+
+    <div style="background: rgba(255,255,255,0.03); padding: 15px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+        <p style="margin: 0; font-size: 0.85rem;">
+            <span style="color: var(--neon-blue); font-weight: 800;">💡 Pro-Tip:</span> 
+            <span style="color: var(--text-dim);">
+                {% if persona == 'STUDENT_GROWTH' %}
+                    Start a SIP (Systematic Investment Plan) today. Even ₹500/month at age 18 can grow exponentially by the time you're 30 due to compound interest.
+                {% elif persona == 'BALANCED_PROFESSIONAL' %}
+                    Maximize your tax-saving investments (like 80C) before looking at high-risk speculative assets.
+                {% else %}
+                    Keep at least 6 months of expenses in a liquid savings account before locking money into long-term bonds.
+                {% endif %}
+            </span>
+        </p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+    <div class="card" style="text-align: center; padding: 25px;">
+        <div style="font-size: 1.5rem; margin-bottom: 10px;">📈</div>
+        <h4 style="margin: 0; font-size: 0.8rem; color: var(--text-dim);">EQUITY</h4>
+        <p style="font-size: 1.2rem; font-weight: 800; margin: 10px 0;">{% if persona == 'STUDENT_GROWTH' %}75%{% elif persona == 'BALANCED_PROFESSIONAL' %}50%{% else %}20%{% endif %}</p>
+    </div>
+    <div class="card" style="text-align: center; padding: 25px;">
+        <div style="font-size: 1.5rem; margin-bottom: 10px;">🏦</div>
+        <h4 style="margin: 0; font-size: 0.8rem; color: var(--text-dim);">DEBT/FD</h4>
+        <p style="font-size: 1.2rem; font-weight: 800; margin: 10px 0;">{% if persona == 'STUDENT_GROWTH' %}15%{% elif persona == 'BALANCED_PROFESSIONAL' %}40%{% else %}70%{% endif %}</p>
+    </div>
+    <div class="card" style="text-align: center; padding: 25px;">
+        <div style="font-size: 1.5rem; margin-bottom: 10px;">🪙</div>
+        <h4 style="margin: 0; font-size: 0.8rem; color: var(--text-dim);">OTHER/GOLD</h4>
+        <p style="font-size: 1.2rem; font-weight: 800; margin: 10px 0;">10%</p>
+    </div>
+</div>
+
+{% endblock %}
