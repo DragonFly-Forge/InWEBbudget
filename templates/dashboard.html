@@ -167,10 +167,14 @@
 
     // 2. Persistent Date (localStorage)
     const dateInput = document.getElementById('persistDate');
-    window.addEventListener('load', () => { dateInput.value = localStorage.getItem('lastDate') || new Date().toISOString().split('T')[0]; });
-    dateInput.addEventListener('change', () => { localStorage.setItem('lastDate', dateInput.value); });
+    window.addEventListener('load', () => { 
+        dateInput.value = localStorage.getItem('lastDate') || new Date().toISOString().split('T')[0]; 
+    });
+    dateInput.addEventListener('change', () => { 
+        localStorage.setItem('lastDate', dateInput.value); 
+    });
 
-    // 3. Goal Toggle
+    // 3. Goal Toggle Logic
     function toggleGoalEdit(show) {
         document.getElementById('goalForm').style.display = show ? 'flex' : 'none';
         document.getElementById('goalDisplay').style.display = show ? 'none' : 'flex';
@@ -178,32 +182,84 @@
 
     // 4. Chart Initializations
     Chart.defaults.color = '#94a3b8';
-    
-    // Category Doughnut
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // helper for Month Labels
+    const monthNames = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // --- CHART 1: CATEGORY DOUGHNUT ---
     new Chart(document.getElementById('categoryChart'), {
         type: 'doughnut',
-        data: { labels: [{% for c in cat_data %}'{{c.category}}',{% endfor %}], datasets: [{ data: [{% for c in cat_data %}{{c.total}},{% endfor %}], backgroundColor: ['#00d4ff', '#ff8c00', '#7c3aed', '#10b981'] }] },
+        data: { 
+            labels: [{% for c in cat_data %}'{{c.category}}',{% endfor %}], 
+            datasets: [{ 
+                data: [{% for c in cat_data %}{{c.total}},{% endfor %}], 
+                backgroundColor: ['#00d4ff', '#ff8c00', '#7c3aed', '#10b981', '#f43f5e'],
+                borderWidth: 0,
+                hoverOffset: 15
+            }] 
+        },
         options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
     });
 
-    // Trend Line
+    // --- CHART 2: TREND LINE (DAILY SPENDING) ---
     new Chart(document.getElementById('trendChart'), {
         type: 'line',
-        data: { labels: [{% for t in trend_data %}'{{t.transaction_date.day}}',{% endfor %}], datasets: [{ label: 'Spending', data: [{% for t in trend_data %}{{t.total}},{% endfor %}], borderColor: '#00d4ff', tension: 0.4, fill: true, backgroundColor: 'rgba(0, 212, 255, 0.1)' }] },
-        options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        data: { 
+            labels: [{% for t in trend_data %}'{{t.transaction_date.strftime("%d %b")}}',{% endfor %}], 
+            datasets: [{ 
+                label: 'Spending', 
+                data: [{% for t in trend_data %}{{t.total}},{% endfor %}], 
+                borderColor: '#00d4ff', 
+                tension: 0.4, 
+                fill: true, 
+                backgroundColor: 'rgba(0, 212, 255, 0.1)' 
+            }] 
+        },
+        options: { maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } } }
     });
 
-    // Cashflow Bar
+    // --- CHART 3: CASHFLOW BAR (DYNAMIC MONTHLY) ---
+    // Uses the bar_data from app.py and the summary.income/expenses mapping
     new Chart(document.getElementById('cashflowChart'), {
         type: 'bar',
-        data: { labels: ['Income vs Expense'], datasets: [{ label: 'Income', data: [{{ summary.income or 0 }}], backgroundColor: 'rgba(0, 212, 255, 0.6)' }, { label: 'Expense', data: [{{ summary.expenses or 0 }}], backgroundColor: 'rgba(255, 140, 0, 0.6)' }] },
-        options: { maintainAspectRatio: false }
+        data: { 
+            labels: [{% for b in bar_data %}monthNames[{{ b.month|int }}],{% endfor %}], 
+            datasets: [
+                { 
+                    label: 'Income', 
+                    data: [{% for b in bar_data %}{{ b.total_inc }},{% endfor %}], 
+                    backgroundColor: 'rgba(0, 212, 255, 0.6)',
+                    borderRadius: 5
+                }, 
+                { 
+                    label: 'Expense', 
+                    data: [{% for b in bar_data %}{{ b.total_exp }},{% endfor %}], 
+                    backgroundColor: 'rgba(255, 140, 0, 0.6)',
+                    borderRadius: 5
+                }
+            ] 
+        },
+        options: { 
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } } }
+        }
     });
 
-    // Velocity Area
+    // --- CHART 4: VELOCITY AREA (SAVINGS GROWTH) ---
     new Chart(document.getElementById('velocityChart'), {
         type: 'line',
-        data: { labels: ['Start', 'Today'], datasets: [{ label: 'Savings', data: [0, {{ summary.balance }}], fill: true, backgroundColor: 'rgba(124, 58, 237, 0.2)', borderColor: '#7c3aed', tension: 0.4 }] },
+        data: { 
+            labels: ['Start', 'Today'], 
+            datasets: [{ 
+                label: 'Savings Balance', 
+                data: [0, {{ (summary.income|default(0)) - (summary.expenses|default(0)) }}], 
+                fill: true, 
+                backgroundColor: 'rgba(124, 58, 237, 0.2)', 
+                borderColor: '#7c3aed', 
+                tension: 0.4 
+            }] 
+        },
         options: { maintainAspectRatio: false }
     });
 

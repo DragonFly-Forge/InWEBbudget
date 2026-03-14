@@ -101,6 +101,9 @@ def dashboard(user_id):
     # Safety: Ensure we pass 0 instead of None to the logic engine
     summary = get_budget_summary(totals['inc'] or 0, totals['exp'] or 0)
 
+    summary['income'] = totals['inc'] or 0
+    summary['expenses'] = totals['exp'] or 0
+
     # 3. FETCH HISTORY WITH CASE-INSENSITIVE SEARCH
     cur.execute("""
         SELECT * FROM transactions 
